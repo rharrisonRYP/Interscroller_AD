@@ -502,7 +502,7 @@ document.head.appendChild(chartBeat_script_tag);
     }
     .mpt-isc-ad-clickable:focus { box-shadow: 0 0 0 3px rgba(0,123,255,0.15); }
 
-    /* Parallax Ad Content */
+    /* Parallax Ad Content — top-anchored so clip reveals logo first (OG choreography) */
     .parallax-ad-container {
       height: 100%;
       position: relative;
@@ -511,6 +511,7 @@ document.head.appendChild(chartBeat_script_tag);
       overflow: hidden;
       /* Match clicked DWU (--dmu-font-sans) */
       font-family: Arial, Helvetica, sans-serif;
+      box-sizing: border-box;
     }
     .parallax-ad-container .cta {
       font-family: Arial, Helvetica, sans-serif;
@@ -633,6 +634,17 @@ document.head.appendChild(chartBeat_script_tag);
       height: auto;
       max-width: 500px;
       object-fit: contain;
+    }
+    @media (min-width: 768px) and (max-height: 980px) {
+      .parallax-headline {
+        font-size: 28px;
+      }
+      .parallax-graphic__frame {
+        width: min(440px, 90%);
+      }
+      .parallax-graphic__frame img {
+        max-width: 440px;
+      }
     }
     .parallax-pharma {
       transform: translateY(0);
@@ -818,6 +830,218 @@ document.head.appendChild(chartBeat_script_tag);
     /* Hide empty/broken ad slots that would look unfinished in local mirror */
     .leaderboard-ad iframe[src="about:blank"],
     .box-ad:empty { min-height: 0; }
+
+    /* ===== Desktop chrome: sticky left share + scrolling right rail ===== */
+    @media (min-width: 996px) {
+      .mpt-page .mpt-grid-wrapper,
+      .mpt-grid-wrapper {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 300px !important;
+        column-gap: 28px !important;
+        max-width: 1120px !important;
+        width: 100% !important;
+        margin-inline: auto !important;
+        padding-inline: 56px 24px !important; /* left pad for sticky share */
+        box-sizing: border-box !important;
+      }
+      .mpt-left-margin-region,
+      .mpt-right-margin-region {
+        display: none !important;
+        width: 0 !important;
+      }
+      .mpt-content-region,
+      .mpt-main-region,
+      .mpt-article-page,
+      #js-main-content-region {
+        max-width: none !important;
+        width: auto !important;
+        min-width: 0 !important;
+      }
+      .right-rail-region,
+      aside.right-rail-region,
+      #right-rail {
+        display: block !important;
+        width: 300px !important;
+        max-width: 300px !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      /* Sticky share — hugs left of article column */
+      .mpt-social-share-container {
+        position: sticky !important;
+        top: 72px !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        z-index: 20 !important;
+        overflow: visible !important;
+      }
+      mpt-social-share-menu {
+        display: none !important; /* prefer static fallback in local mirror */
+      }
+      .mpt-isc-share-fallback {
+        position: absolute;
+        right: calc(100% + 14px);
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        width: 32px;
+      }
+      .mpt-isc-share-fallback__btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .mpt-isc-share-fallback__btn img {
+        width: 32px;
+        height: 32px;
+        display: block;
+        object-fit: contain;
+      }
+      .mpt-isc-share-fallback__comments {
+        position: relative;
+      }
+      .mpt-isc-share-fallback__count {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #00235f;
+        color: #fff;
+        font: 700 10px/16px Arial, Helvetica, sans-serif;
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      /* Right rail scrolls with page (not sticky/fixed) */
+      .mpt-isc-rail-static,
+      #right-rail-frame.right-rail-fixed-frame,
+      .right-rail-fixed-frame.static {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        transform: none !important;
+      }
+      .right-rail-panel,
+      .rr-recirc-bottom-box-wrapper {
+        position: static !important;
+        width: 100% !important;
+      }
+
+      .mpt-isc-rail-ad {
+        margin: 0 0 20px;
+      }
+      .mpt-isc-rail-ad__label {
+        font: 700 11px/1.2 Arial, Helvetica, sans-serif;
+        color: #6b7785;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 6px;
+      }
+      .mpt-isc-rail-ad__unit {
+        width: 300px;
+        max-width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d7dde5;
+        background: #f4f6f8;
+        overflow: hidden;
+      }
+      .mpt-isc-rail-ad__unit--300x250 { height: 250px; }
+      .mpt-isc-rail-ad__unit--300x600 { height: 600px; }
+      .mpt-isc-rail-ad__fake {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px;
+        box-sizing: border-box;
+        text-align: center;
+        color: #fff;
+      }
+      .mpt-isc-rail-ad__fake strong {
+        font: 700 18px/1.2 Arial, Helvetica, sans-serif;
+      }
+      .mpt-isc-rail-ad__fake span {
+        font: 400 13px/1.35 Arial, Helvetica, sans-serif;
+        opacity: 0.9;
+      }
+      .mpt-isc-rail-ad__fake--a {
+        background: linear-gradient(160deg, #0b3a66 0%, #1f7ab8 100%);
+      }
+      .mpt-isc-rail-ad__fake--b {
+        background: linear-gradient(160deg, #2a1f4d 0%, #6b4bb5 55%, #39a0a8 100%);
+      }
+
+      .mpt-isc-around-web {
+        margin: 8px 0 24px;
+        padding: 0;
+      }
+      .mpt-isc-around-web__title {
+        margin: 0 0 10px;
+        padding: 0 0 8px;
+        border-bottom: 3px solid #111;
+        font: 700 16px/1.25 Arial, Helvetica, sans-serif;
+        color: #111;
+      }
+      .mpt-isc-around-web__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .mpt-isc-around-web__list li {
+        margin: 0;
+        padding: 12px 0;
+        border-bottom: 1px solid #e4e8ee;
+      }
+      .mpt-isc-around-web__item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-decoration: none;
+      }
+      .mpt-isc-around-web__source {
+        font: 700 11px/1.2 Arial, Helvetica, sans-serif;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #0484d9;
+      }
+      .mpt-isc-around-web__headline {
+        font: 400 14px/1.35 Arial, Helvetica, sans-serif;
+        color: #111;
+      }
+      .mpt-isc-around-web__item:hover .mpt-isc-around-web__headline {
+        color: #0484d9;
+      }
+    }
+    @media (max-width: 995px) {
+      .mpt-isc-share-fallback,
+      .mpt-isc-rail-ad,
+      .mpt-isc-around-web {
+        display: none !important;
+      }
+    }
 
 
     /* Spacing + card sizing for MPT column (final overrides) */
@@ -1433,7 +1657,25 @@ document.head.appendChild(chartBeat_script_tag);
                 variant="article"
                                             >
     </mpt-social-share-menu>
-
+    <!-- Local mirror fallback: sticky share rail (web component may not hydrate offline) -->
+    <nav class="mpt-isc-share-fallback" aria-label="Share article">
+      <a class="mpt-isc-share-fallback__btn" href="mailto:?subject=Opioids%20Flop%20for%20Chronic%20Pain" aria-label="Email" title="Email">
+        <img src="https://assets.medpagetoday.net/assets/images/social/email_blue.svg" alt="" aria-hidden="true" />
+      </a>
+      <a class="mpt-isc-share-fallback__btn" href="#copy" aria-label="Copy Link" title="Copy Link">
+        <img src="https://assets.medpagetoday.net/assets/images/social/copy_link.svg" alt="" aria-hidden="true" />
+      </a>
+      <button type="button" class="mpt-isc-share-fallback__btn" aria-label="Share options" title="Share options">
+        <img src="https://assets.medpagetoday.net/assets/images/social/share.svg" alt="" aria-hidden="true" />
+      </button>
+      <a class="mpt-isc-share-fallback__btn" href="#print" aria-label="Print" title="Print">
+        <img src="https://assets.medpagetoday.net/assets/images/social/print_blue.svg" alt="" aria-hidden="true" />
+      </a>
+      <a class="mpt-isc-share-fallback__btn mpt-isc-share-fallback__comments" href="#disqus_thread" aria-label="View Comments" title="View Comments">
+        <img src="https://assets.medpagetoday.net/assets/images/social/comments.svg" alt="" aria-hidden="true" />
+        <span class="mpt-isc-share-fallback__count">24</span>
+      </a>
+    </nav>
     </div>
 <div class="main-content-region mpt-article-page paywall" id="js-main-content-region">
     <div itemprop="articleBody">
@@ -1534,44 +1776,73 @@ document.head.appendChild(chartBeat_script_tag);
             <div class="right-rail-region" id="right-rail">
                 <section class="right-frame-wrapper">
 
-    <div id="right-rail-frame" data-intersection-action-down="addClass" data-hold-height data-intersection-action-up="removeClass" data-intersection-element="#contentRecirc" data-intersection-type="bothscroll" data-intersection-edge="bottom" data-intersection-action-val="absolute" class="right-rail-fixed-frame static">
+    <div id="right-rail-frame" class="right-rail-fixed-frame static mpt-isc-rail-static">
         <div class="right-rail-panel">
             <div class="right-rail-box-ad-container">
-
-                                    <div tabindex="60" data-slot="box1" data-pos="top" data-size="[[300,600],[300,250],[300,1050],[5,1]]" class="banner-ad ad right-rail-box-ad"></div>
-                
-            </div>
-
-                            <div id="right-rail-slide-container" class="right-rail-slide-container">
-                    <div id="right-rail-slide0" class="rail-slide">
-                        <div class="flex-ad-container">
-                            <div class="ad flex-ad" data-pos="righttext" data-size="fluid" data-site="MedpageTextlinks" data-slot="text1" tabindex="60.1"></div>
-                            <div class="ad flex-ad" data-pos="righttext" data-size="fluid" data-site="MedpageTextlinks" data-slot="text2" tabindex="60.2"></div>
-                        </div>
-                    </div>
+              <!-- Local mirror: placeholder sidebar ads (scroll with page) -->
+              <div class="mpt-isc-rail-ad" aria-label="Advertisement">
+                <div class="mpt-isc-rail-ad__label">Advertisement</div>
+                <div class="mpt-isc-rail-ad__unit mpt-isc-rail-ad__unit--300x250">
+                  <div class="mpt-isc-rail-ad__fake mpt-isc-rail-ad__fake--a">
+                    <strong>ACME Pharma</strong>
+                    <span>See the latest clinical update</span>
+                  </div>
                 </div>
-            
+              </div>
+              <div class="mpt-isc-rail-ad" aria-label="Advertisement">
+                <div class="mpt-isc-rail-ad__label">Advertisement</div>
+                <div class="mpt-isc-rail-ad__unit mpt-isc-rail-ad__unit--300x600">
+                  <div class="mpt-isc-rail-ad__fake mpt-isc-rail-ad__fake--b">
+                    <strong>Northwind Health</strong>
+                    <span>Half-page placeholder unit</span>
+                  </div>
+                </div>
+              </div>
+            </div>
         </div>
-
-        
     </div>
 
-            <section class="rr-recirc-bottom-box-wrapper">
+            <section class="rr-recirc-bottom-box-wrapper mpt-isc-rail-static">
             <div class="rr-recirc-bottom-box-ad-container">
                 <div id="right-rail-slide1" class="rail-slide active">
-                    <div class="rail-slide--module-container right-rail-recirc-container"></div>
-                    <div
-  id="recirculation-references-right"
-  data-index="70"
-  data-preset="right-simple"
-  data-type="synopsi"
-  data-count="5"
-  data-title="Synopsi"
-  data-url="https://synopsi-qa.medpagetoday.com"
-></div>
-
+                    <div class="rail-slide--module-container right-rail-recirc-container">
+                      <aside class="mpt-isc-around-web" aria-label="Medical News From Around the Web">
+                        <h2 class="mpt-isc-around-web__title">Medical News From Around the Web</h2>
+                        <ul class="mpt-isc-around-web__list">
+                          <li>
+                            <a href="https://www.medpagetoday.com/" class="mpt-isc-around-web__item">
+                              <span class="mpt-isc-around-web__source">PLOS Medicine</span>
+                              <span class="mpt-isc-around-web__headline">GLP-1 outcomes hold in real-world cardiometabolic cohorts</span>
+                            </a>
+                          </li>
+                          <li>
+                            <a href="https://www.medpagetoday.com/" class="mpt-isc-around-web__item">
+                              <span class="mpt-isc-around-web__source">Neurology</span>
+                              <span class="mpt-isc-around-web__headline">Blood-based biomarkers edge closer to routine Alzheimer workups</span>
+                            </a>
+                          </li>
+                          <li>
+                            <a href="https://www.medpagetoday.com/" class="mpt-isc-around-web__item">
+                              <span class="mpt-isc-around-web__source">NPR</span>
+                              <span class="mpt-isc-around-web__headline">Hospitals rethink staffing models after post-pandemic turnover</span>
+                            </a>
+                          </li>
+                          <li>
+                            <a href="https://www.medpagetoday.com/" class="mpt-isc-around-web__item">
+                              <span class="mpt-isc-around-web__source">JAMA Network</span>
+                              <span class="mpt-isc-around-web__headline">Shorter antibiotic courses noninferior in uncomplicated UTI</span>
+                            </a>
+                          </li>
+                          <li>
+                            <a href="https://www.medpagetoday.com/" class="mpt-isc-around-web__item">
+                              <span class="mpt-isc-around-web__source">Nature Medicine</span>
+                              <span class="mpt-isc-around-web__headline">AI triage tools cut ED door-to-decision time in pilot sites</span>
+                            </a>
+                          </li>
+                        </ul>
+                      </aside>
+                    </div>
                 </div>
-                <div tabindex="80" data-slot="box3" data-size="[[300,250]]" data-pos="bottomsticky" class="box-ad ad right-rail-box-ad"></div>
             </div>
         </section>
     
@@ -1906,17 +2177,17 @@ document.head.appendChild(chartBeat_script_tag);
   -------------------------------------------------------------------------- */
   const parallaxConfig = {
     desktop: {
-      /* Tuned for full-column MPT card (max-height 100vh) so logo/stack
-         stay in view through the reveal — same relative choreography as prototype */
-      start: 360,
+      /* OG choreography: high start so the opening clip catches the Taluvia
+         logo first; travel scaled for max-height 100vh MPT card */
+      start: 560,
       end: {
-        logo: -160,
-        headline: -140,
-        graphic: -130,
-        copy: -120,
-        cta: -110,
-        pharma: -100,
-        footnotes: -90
+        logo: -420,
+        headline: -390,
+        graphic: -360,
+        copy: -340,
+        cta: -320,
+        pharma: -290,
+        footnotes: -270
       }
     },
     ipadLandscape: {
@@ -2085,14 +2356,11 @@ document.head.appendChild(chartBeat_script_tag);
         ------------------------------ */
         const windowHeight = window.innerHeight;
         const adWindowHeight = rect.height;
-        const rawProgress = Math.max(
+        // Linear progress like the OG prototype (logo-first entry, then stack)
+        const scrollProgress = Math.max(
           0,
           Math.min(1, (windowHeight - rect.top) / (windowHeight + adWindowHeight))
         );
-        // Ease toward mid-dwell so the logo/stack don't race off before mid-reveal
-        const scrollProgress = rawProgress < 0.5
-          ? 0.5 * Math.pow(rawProgress / 0.5, 1.15)
-          : 1 - 0.5 * Math.pow((1 - rawProgress) / 0.5, 1.15);
 
         /* ------------------------------
            APPLY DEVICE-DEPENDENT VALUES
@@ -2115,21 +2383,20 @@ document.head.appendChild(chartBeat_script_tag);
         parallaxCopy.style.transform =
           `translateY(${start - (start - end.copy) * easeProgress}px)`;
         parallaxCTA.style.transform =
-          `translateY(${start - (start - end.copy) * easeProgress}px)`;
+          `translateY(${start - (start - end.cta) * easeProgress}px)`;
         parallaxPharma.style.transform =
           `translateY(${start - (start - end.pharma) * easeProgress}px)`;
         parallaxFootnotes.style.transform =
           `translateY(${start - (start - end.footnotes) * easeProgress}px)`;
 
-        // Fade-in staggering
-        // Fade in a bit slower so the stack is readable through mid-reveal
-        parallaxLogo.style.opacity = Math.min(1, Math.max(0, scrollProgress * 3.2));
-        parallaxHeadline.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.02) * 3.2));
-        parallaxGraphic.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.03) * 3.2));
-        parallaxCopy.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.04) * 3.2));
-        parallaxCTA.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.04) * 3.2));
-        parallaxPharma.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.06) * 3.2));
-        parallaxFootnotes.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.08) * 3.2));
+        // OG fade stagger — Taluvia logo first, Brightfield/signoff later
+        parallaxLogo.style.opacity = Math.min(1, Math.max(0, scrollProgress * 5));
+        parallaxHeadline.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.025) * 5));
+        parallaxGraphic.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.0375) * 5));
+        parallaxCopy.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.05) * 5));
+        parallaxCTA.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.05) * 5));
+        parallaxPharma.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.1) * 5));
+        parallaxFootnotes.style.opacity = Math.min(1, Math.max(0, (scrollProgress - 0.15) * 5));
 
       } else {
         fixedAd.classList.remove('mpt-visible');
