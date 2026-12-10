@@ -1,0 +1,159 @@
+<link rel="stylesheet" href="css/RRU.css">
+
+<meta charset="utf-8">
+<!-- AUTOSCROLL SCRIPTS -->
+<script type="text/javascript">
+  // autoscroll implementation
+  function initAutoScroll(selectors, stepPx, intervalMs) {
+    stepPx = stepPx || 1;
+    intervalMs = intervalMs || 65;
+
+      // shared state with all elements
+      var state = {
+          isClicked: false,
+          isScrolled: false,
+          elements: selectors.map(function(sel) {
+              var elem = document.querySelector(sel);
+              if (!elem) {
+                  throw new Error('The element was not found with provided selector: ' + sel);
+              }
+              return elem;
+          }),
+      };
+
+  /// single elem scroll
+      function startScroll(elem) {
+          function handleClick(e) {
+              var className = e.currentTarget.className;
+              state.isClicked = true;
+          }
+
+          function handleScroll(e) {
+              var className = e.currentTarget.className;
+              state.isScrolled = true;
+          }
+
+          // listen for click engaging on each element
+          state.elements.forEach(function(el) {
+              el.addEventListener("click", handleClick);
+          });
+
+          // listen for scroll engaging on all elements, except the active one
+          // the active element handles scroll by his own
+          setTimeout(function () {
+            state.elements
+                .filter(function(el) {
+                  return el.className !== elem.className
+                })
+                .forEach(function(el) {
+                  el.addEventListener("scroll", handleScroll)
+                });
+          }, intervalMs * 2);
+
+          // setup auto scroll promise
+          var scrollPromise = new Promise(function(res, rej) {
+              var isFinished = false;
+              var prevPos = 0;
+
+              function doScroll() {
+
+                  setTimeout(function () {
+                      elem.scrollTop += stepPx; // move scrollbar
+                      var delta = elem.scrollTop - prevPos;
+                      prevPos = elem.scrollTop;
+
+                      if (delta < 0 || delta > stepPx) { // manual user scroll
+                          state.isScrolled = true;
+                      }
+
+                      if (!state.isClicked && !state.isScrolled) {
+                          if (delta === 0) { // reached the end
+                              res();
+                              // console.log('finished with', elem.className);
+                          } else {
+                              doScroll();
+                          }
+                      } else {
+                          // console.log('>>> rejection', state, delta);
+                          rej();
+                      }
+
+                  }, intervalMs);
+
+              }
+
+              doScroll();
+          });
+
+          return scrollPromise.finally(function() {
+              state.elements.forEach(function(el) {
+                  el.removeEventListener("scroll", handleScroll);
+                  el.removeEventListener("click", handleClick);
+              });
+          });
+      }
+
+      // Init main logic
+
+      var chain = state.elements.reduce(function(acc, el) { // chain all scroll promises
+        return acc.then(function() {
+          return startScroll(el);
+        });
+      }, Promise.resolve())
+
+      chain
+          .then(function() { // the final action after successfully finishing all scrolls
+            state.elements.forEach(function(el) {
+              try {
+                el.scroll({ top: 0, behavior: 'smooth' });
+              } catch (e) {
+                el.scrollTop = 0; // ie11 fallback
+              }
+            });
+          })
+          .catch(function(e) {
+            // console.log('>>> stopped', e);
+          });
+  }
+</script>
+<!--Use for 'Industry Alert ADVERTISEMENT' screenshots-->
+<!--<p class="black u-pl690 u-pb5 opensans"><b>Industry Alert</b> <span class="smCaps grey">ADVERTISEMENT</span></p>-->
+<!--END Industry Alert ADVERTISEMENT -->
+    <div id="RRU" class="cont">
+        <div class="sticky-header">
+            <div class="top-nav">
+                <a href="" target="_blank" class="topNavLink">Prescribing Information</a>
+                <a href="" target="_blank" class="topNavLink">Medication Guide</a>
+            </div>
+            <div class="u-pad10">
+                <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/brandLogo_1659718206.png" alt="Brand Logo" class="brandLogo"/>
+            </div>
+        </div>
+        <div class="contentWrap">
+            
+            MESSAGING CONTENT GOES HERE
+            
+            <div class="buttonWrap">
+                <a href="" target="_blank" class="cta">LEARN MORE</a>
+            </div>
+                
+        </div>
+        <div class="isiwrap">
+            
+              ISI CONTENT GOES HERE
+            
+            <p class="signoff u-mt15">xxxxx-xxxxx xx-xx</p>
+            <p class="signoff">Acme Pharma<br>1234 Big Pharma Lane<br>Asheville, NC 28801</p>
+            <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/pharmaLogo_1659718375.png" alt="Pharma Logo" class="pharmaLogo"/>
+        </div>
+    </div>
+
+
+
+<script type="text/javascript">
+  // usage
+  // it requires list of scrollabe elements
+  // the order defines the scroll que
+  // if single container remove .isiwrap
+  initAutoScroll(['.contentWrap', '.isiwrap']);
+</script>

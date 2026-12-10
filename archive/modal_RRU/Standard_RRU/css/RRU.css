@@ -1,0 +1,806 @@
+/* LINK FONT HERE! */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
+/*
+/* MASTER CSS DIRECTORY
+
+1. MPT RESET & BASE STYLES
+2. NAVIGATION
+    2: STANDARD TOP NAVIGATION
+3. CONTAINERS
+    3A: FLEX CONTAINERS & CHILDREN
+    3B: WIDTH CONTAINERS
+    3C: MAX-WIDTH CONTAINERS
+    3D: BORDERS
+4. IMAGES & MOBILE SWAP
+5. TYPOGRAPHY
+    5A: MAIN TYPOGRAPHIC ELEMENTS
+    5B: OTHER TYPOGRAPHIC ELEMENTS
+    5C: ALIGNMENT
+    5D: FOOTNOTES TABLE
+    5E: LISTS
+    5F: BUTTONS AND LINKS
+    5G: ISI TYPOGRAPHIC STYLES
+6. CUSTOM STYLES
+    6A: CUSTOM BRAND COLORS
+    6B: CUSTOM BRAND CONTAINERS
+    6C: CUSTOM BRAND TABLES
+    6D: CUSTOM BRAND IMAGES
+    6E: MEDIA QUERIES FOR REFERENCE
+7. SPACING UTILITIES
+8. TEMPLATE UTILITIES - DO NOT TOUCH
+*/
+
+/* 1. MPT RESET */
+#RRU a, #RRU abbr, #RRU acronym, #RRU address, #RRU applet, #RRU article, #RRU aside, #RRU audio, #RRU b, #RRU big, #RRU blockquote, #RRU body, #RRU canvas, #RRU caption, #RRU center, #RRU cite, #RRU code, #RRU dd, #RRU del, #RRU details, #RRU dfn, #RRU div, #RRU dl, #RRU dt, #RRU em, #RRU embed, #RRU fieldset, #RRU figcaption, #RRU figure, #RRU footer, #RRU form, #RRU h1, #RRU h2, #RRU h3, #RRU h4, #RRU h5, #RRU h6, #RRU header, #RRU hgroup, #RRU html, #RRU #RRU i, #RRU iframe, #RRU img, #RRU ins, #RRU kbd, #RRU label, #RRU legend, #RRU li, #RRU mark, #RRU menu, #RRU nav, #RRU object, #RRU ol, #RRU output, #RRU p, #RRU pre, #RRU q, #RRU ruby, #RRU s, #RRU samp, #RRU section, #RRU small, #RRU span, #RRU strike, #RRU strong, #RRU sub, #RRU summary, #RRU sup, #RRU table, #RRU tbody, #RRU td, #RRU tfoot, #RRU th, #RRU thead, #RRU time, #RRU tr, #RRU tt, #RRU u, #RRU ul, #RRU var, #RRU video {
+    margin: 0;
+    padding: 0;
+    vertical-align: baseline;
+    font: inherit;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Styles for Industy Alert ADVERTISEMENT
+b {
+    font-weight: bold;
+}
+.opensans {
+    font-family: open-sans, sans-serif;
+}
+.black {
+    color: #000000;
+}
+.grey {
+    color: #CDCDCD;
+}
+.u-pb5 {
+    padding-bottom: 5px;
+}
+.u-pl690 {
+    padding-left: 690px;
+}
+.smCaps {
+    font-size: 10px;
+}
+
+
+/* 2. BASE STYLES */
+#RRU {
+    -webkit-text-size-adjust: 100%;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    background-color: #f6f6f6;
+    color: #585858;
+    /* DO NOT ADJUST THIS WIDTH */
+    width: 300px;
+    /* DO NOT ADJUST THIS HEIGHT */
+    max-height: 1050px;
+    line-height: 1.2;
+    margin: auto;
+    border: 2px solid #585858;
+}
+#RRU .sticky-header {
+    background-color: #FFF;
+}
+#RRU .contentWrap {
+    padding: 20px 0px 0px;
+    background-color: #FFF;
+    margin: auto;
+    /* OKAY TO ADJUST THIS HEIGHT IF NEEDED */
+    height: 536px;
+    border-bottom: 1px solid #585858;
+    border-top: 0;
+    overflow-y: scroll;
+}
+#RRU .isiwrap {
+    /* OKAY TO ADJUST THIS HEIGHT IF NEEDED */
+    height: 400px;
+    padding: 10px 0px;
+    overflow-y: scroll;
+    background-color: #FFF;
+}
+
+
+/* adds back margin-bottom to common elements */
+#RRU p, #RRU h1, #RRU h2, #RRU h3, #RRU h4, #RRU h5, #RRU h6, #RRU ul, #RRU li {
+    margin-bottom: 10px;
+}
+
+/* 2. NAVIGATION */
+#RRU .top-nav {
+    background-color: #000000;
+    color: #FFF;
+    padding: 5px;
+    margin: 0px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-pack: distribute;
+    justify-content: space-around;
+}
+#RRU .keyTop-nav {
+    background-color: #414042;
+    color: #FFF;
+    padding: 5px;
+    margin: 0px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-pack: distribute;
+    justify-content: space-around;
+}
+#RRU .topNavLink {
+    font-size: 12px;
+}
+#RRU .brandLogo {
+    width: 100%;
+    max-width: 200px;
+    display: block;
+    margin: auto;
+}
+
+
+
+/* 3. CONTAINERS */
+/* 3A - FLEX CONTAINERS */
+#RRU .flexRow {
+    display: flex;
+}
+#RRU .justify-around {
+	justify-content: space-around;
+}
+#RRU .justify-between {
+	justify-content: space-between;
+}
+#RRU .justify-evenly {
+	justify-content: space-evenly;
+}
+#RRU .justify-center {
+	justify-content: center;
+}
+#RRU .justify-end {
+	justify-content: flex-end;
+}
+#RRU .justify-start {
+	justify-content: flex-start;
+}
+#RRU .align-baseline {
+	align-items: baseline;
+}
+#RRU .align-center {
+	align-items: center;
+}
+#RRU .align-end {
+	align-items: flex-end;
+}
+#RRU .align-start {
+	align-items: flex-start;
+}
+
+/* 3C: BORDERS */
+#RRU .border-black {
+    border: 1px solid #000000;
+}
+#RRU .borderT-black {
+    border-top: 1px solid #000000;
+}
+#RRU .borderR-black {
+    border-right: 1px solid #000000;
+}
+#RRU .borderB-black {
+    border-bottom: 1px solid #000000;
+}
+#RRU .borderL-black {
+    border-left: 1px solid #000000;
+}
+
+
+/* 4. IMAGES*/
+#RRU img {
+    width: 100%;
+    display: block;
+}
+#RRU .img-thumb {
+    max-width: 30px;
+}
+
+
+/* 5. TYPOGRAPHY*/
+
+/* 5A: MAIN TYPOGRAPHIC ELEMENTS */
+#RRU h1 {
+	font-size: 26px;
+	line-height: 1.2;
+}
+#RRU h2 {
+    font-size: 24px;
+    line-height: 1.2;
+}
+#RRU h3 {
+    font-size: 22px;
+    line-height: 1.2;
+}
+#RRU h4 {
+    font-size: 18px;
+    line-height: 1.2;
+}
+#RRU p {
+    font-size: 14px;
+    line-height: 1.2;
+}
+#RRU .footnote {
+    font-size: 12px;
+    line-height: 1.2;
+}
+/* variable text size larger than h1 */
+#RRU .lgText {
+    font-size: 50px;
+    line-height: 1.2;
+}
+/* variable text size smaller than footnote */
+#RRU .smText {
+    font-size: 12px;
+    line-height: 1.2;
+}
+/* font weight classes (NOTE: these will only work if the weight you're calling here is also selected in google fonts */
+#RRU .fw400 {
+    font-weight: 400;
+}
+#RRU .fw500 {
+    font-weight: 500;
+}
+#RRU .fw600 {
+    font-weight: 600;
+}
+#RRU .fw700 {
+    font-weight: 700;
+}
+#RRU .fw800 {
+    font-weight: 800;
+}
+#RRU .fw900 {
+    font-weight: 900;
+}
+
+
+
+
+/* 5B: OTHER TYPOGRAPHIC ELEMENTS */
+#RRU b,
+strong {
+	font-weight: bold;
+}
+#RRU i,
+em {
+	font-style: italic;
+}
+#RRU sup {
+	display: inline;
+	vertical-align: super;
+    line-height: 5px;
+	font-size: 60%;
+	position: relative;
+    top: 0px;
+}
+#RRU sub {
+    display: inline;
+    vertical-align: sub;
+    line-height: 5px;
+	font-size: 60%;
+	position: relative;
+    top: 0px;
+}
+#RRU .uppercase {
+    text-transform: uppercase;
+}
+#RRU .capitalize {
+    text-transform: capitalize;
+}
+/* small all uppercase text for times like AM, PM, EST, etc. */
+#RRU .smCaps {
+    font-variant: small-caps;
+}
+#RRU .nowrap {
+    white-space: nowrap;
+}
+/* breaks long URLs that will cause rendering issues on mobile views */
+#RRU .url {
+    -ms-word-break: break-all;
+    word-break: break-word;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
+
+/* 5C: ALIGNMENT */
+#RRU .va-top {
+    vertical-align: top;
+}
+#RRU .va-bottom {
+    vertical-align: bottom;
+}
+#RRU .va-baseline {
+    vertical-align: baseline;
+}
+#RRU .va-center {
+    vertical-align: center;
+}
+#RRU .ta-center {
+    text-align: center;
+}
+#RRU .ta-right {
+    text-align: right;
+}
+#RRU .ta-left {
+    text-align: left;
+}
+#RRU .block {
+    display: block;
+}
+#RRU .inlineBlock {
+    display: inline-block;
+}
+
+/* 5D: FOOTNOTES TABLE */
+#RRU table.footnotes {
+    border-collapse: collapse;
+    width: auto;
+    text-align: left;
+    color: inherit;
+    font-size: 12px;
+}
+#RRU table.footnotes td:first-of-type {
+    text-align: right;
+    vertical-align: super;
+}
+#RRU table.footnotes td {
+    padding: 0;
+    margin: 0;
+}
+
+
+
+/* 5E. LISTS */
+#RRU ul.bodyList,
+#RRU ul.subList,
+#RRU ul.customBullet {
+    padding-left: 0px;
+}
+#RRU ul.customBullet {
+    list-style-image: url('#');
+}
+#RRU ul li {
+    list-style-type: none;
+    position: relative;
+    font-size: 14px;
+    margin: 0 10px 10px;
+}
+#RRU ul li:before {
+    position: absolute;
+    top: 0px;
+    left: -10px;
+    color: #000000;
+    content: "•";
+    font-size: 14px;
+}
+#RRU ul.keyList li:before {
+    position: absolute;
+    top: 0px;
+    left: -10px;
+    color: #48a548;
+    content: "•";
+    font-size: 14px;
+}
+#RRU ul.subList li:before {
+    position: absolute;
+    top: -2px;
+    left: -10px;
+    color: #000000;
+    content: "-";
+    font-size: 14px;
+}
+#RRU ol {
+    padding-left: 10px;
+}
+#RRU ol li {
+    position: relative;
+    font-size: 14px;
+    margin: 10px;
+}
+#RRU li.dashed:before {
+    content: '-';
+}
+#RRU li.open-bull:before {
+    content: '◦';
+}
+#RRU li.square-bull:before {
+    content: "▪";
+}
+#RRU li.white-bull:before {
+    color: #FFF;
+}
+
+
+/* 5F: BUTTONS AND LINKS */
+#RRU a {
+    text-decoration: none;
+    color: inherit;
+}
+#RRU .bodyLink {
+    color: #000000;
+    text-decoration: underline;
+}
+/* styles a hyperlink to look like normal text */
+#RRU .linkReset {
+    text-decoration: none;
+}
+#RRU .buttonWrap {
+    text-align: center;
+    margin: 15px 0px 30px;
+}
+#RRU .cta {
+    display: inline-block;
+    background-color: #000000;
+    color: #FFF;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 6px;
+    letter-spacing: 1px;
+}
+#RRU .keyCta {
+    display: inline-block;
+    background-color: #2c6d3c;
+    color: #FFF;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 0 auto;
+    border-radius: 6px;
+    border: 0;
+    letter-spacing: 1px;
+}
+#RRU .img-ctaArrow {
+    display: inline-block;
+    width: 15px;
+    height: 15px
+}
+#RRU .cta:hover {
+    background-color: #777777;
+}
+#RRU .keyCta:hover {
+    background-color: #6cc04a;
+}
+
+/* 5G: ISI */
+#RRU .ISIheader {
+	color: #000;
+	font-family: Arial, sans-serif;
+    text-transform: uppercase;
+	font-weight: 700;
+	margin-bottom: 5px;
+}
+#RRU .blackbox {
+    border: 1px solid #000;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+#RRU .signoff {
+    font-size: 12px;
+}
+/* Merck copyright signoff*/
+#RRU p.merckSignoff{
+	font-size: 12px;
+	line-height: 1.2;
+    padding-left: 36px;
+}
+#RRU .pharmaLogo {
+    max-width: 100px;
+}
+
+#RRU .isiwrap b, strong {
+	font-weight: bold;
+}
+#RRU .isiwrap i {
+	font-style: italic;
+}
+#RRU .border-bottom-grey {
+    border-bottom: 1px solid #585858;
+}
+#RRU .isiwrap .ISIlink {
+    color: blue;
+    text-decoration: underline;
+}
+#RRU .isiwrap .keyISIlink {
+    color: #48a548;
+    text-decoration: underline;
+}
+
+/* 6. CUSTOM STYLES */
+/* ALL NON-TEMPLATED CLASSES GO HERE */
+
+/* 6A: CUSTOM BRAND COLORS */
+#RRU .black {
+    color: #000000;
+}
+#RRU .white {
+    color: #ffffff;
+}
+#RRU .blackBG {
+    background-color: #000000;
+}
+#RRU .whiteBG {
+    background-color: #ffffff;
+}
+#RRU .keyGreen {
+    color: #48a548;
+}
+#RRU .blue {
+    color: #2a3166 !important;
+}
+/* 6B: CUSTOM BRAND CONTAINERS */
+
+
+
+/* 6C: CUSTOM BRAND TABLES */
+#RRU table {
+    border-collapse: collapse;
+    width: 100%;
+    color: inherit;
+}
+#RRU td {
+    padding: 5px 10px;
+}
+
+/* 6D: CUSTOM BRAND IMAGES */
+
+
+
+/* 7. UTILITIES
+Make sure you add important, to ensure any previous spacing is overridden.
+*/
+#RRU .u-m0auto {
+    margin: 0 auto !important;
+}
+#RRU .u-marg5 {
+    margin: 5px !important;
+}
+#RRU .u-marg10 {
+    margin: 10px !important;
+}
+#RRU .u-marg15 {
+    margin: 15px !important;
+}
+#RRU .u-marg20 {
+    margin: 20px !important;
+}
+#RRU .u-marg30 {
+    margin: 30px !important;
+}
+#RRU .u-negMLR10 {
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+}
+#RRU .u-mt0 {
+	margin-top: 0 !important;
+}
+#RRU .u-mt5 {
+	margin-top: 5px !important;
+}
+#RRU .u-mt10 {
+	margin-top: 10px !important;
+}
+#RRU .u-mt15 {
+	margin-top: 15px !important;
+}
+#RRU .u-mt20 {
+	margin-top: 20px !important;
+}
+#RRU .u-mt25 {
+	margin-top: 25px !important;
+}
+#RRU .u-mt30 {
+	margin-top: 30px !important;
+}
+#RRU .u-mt40 {
+	margin-top: 40px !important;
+}
+#RRU .u-mt50 {
+	margin-top: 50px !important;
+}
+#RRU .u-mb0 {
+    margin-bottom: 0 !important;
+}
+#RRU .u-mb5 {
+	margin-bottom: 5px !important;
+}
+#RRU .u-mb10 {
+	margin-bottom: 10px !important;
+}
+#RRU .u-mb15 {
+	margin-bottom: 15px !important;
+}
+#RRU .u-mb20 {
+	margin-bottom: 20px !important;
+}
+#RRU .u-mb25 {
+	margin-bottom: 25px !important;
+}
+#RRU .u-mb30 {
+	margin-bottom: 30px !important;
+}
+#RRU .u-mb40 {
+	margin-bottom: 40px !important;
+}
+#RRU .u-mb50 {
+	margin-bottom: 50px !important;
+}
+#RRU .u-mtb10 {
+	margin: 10px 0px !important;
+}
+#RRU .u-mtb20 {
+	margin: 20px 0px !important;
+}
+#RRU .u-mtb30 {
+	margin: 30px 0px !important;
+}
+#RRU .u-plr5 {
+	padding-left: 5px !important;
+	padding-right: 5px !important;
+}
+#RRU .u-plr10 {
+	padding-left: 10px !important;
+	padding-right: 10px !important;
+}
+#RRU .u-plr20 {
+	padding-left: 20px !important;
+	padding-right: 20px !important;
+}
+#RRU .u-plr30 {
+	padding-left: 30px !important;
+	padding-right: 30px !important;
+}
+#RRU .u-plr40 {
+	padding-left: 40px !important;
+	padding-right: 40px !important;
+}
+#RRU .u-plr50 {
+	padding-left: 50px !important;
+	padding-right: 50px !important;
+}
+#RRU .u-ptb10 {
+	padding-top: 10px !important;
+	padding-bottom: 10px !important;
+}
+#RRU .u-ptb20 {
+	padding-top: 20px !important;
+	padding-bottom: 20px !important;
+}
+#RRU .u-ptb30 {
+	padding-top: 30px !important;
+	padding-bottom: 30px !important;
+}
+#RRU .u-pad10 {
+	padding: 10px !important;
+}
+#RRU .u-pad20 {
+	padding: 20px !important;
+}
+#RRU .u-pad30 {
+	padding: 30px !important;
+}
+#RRU .u-pt0 {
+    padding-top: 0 !important;
+}
+#RRU .u-pt5 {
+	padding-top: 5px !important;
+}
+#RRU .u-pt10 {
+	padding-top: 10px !important;
+}
+#RRU .u-pt15 {
+	padding-top: 15px !important;
+}
+#RRU .u-pt20 {
+	padding-top: 20px !important;
+}
+#RRU .u-pt25 {
+	padding-top: 25px !important;
+}
+#RRU .u-pt30 {
+	padding-top: 30px !important;
+}
+#RRU .u-pt40 {
+	padding-top: 40px !important;
+}
+#RRU .u-pt50 {
+	padding-top: 50px !important;
+}
+#RRU .u-pr0 {
+	padding-right: 0px !important;
+}
+#RRU .u-pr5 {
+	padding-right: 5px !important;
+}
+#RRU .u-pr10 {
+	padding-right: 10px !important;
+}
+#RRU .u-pr15 {
+	padding-right: 15px !important;
+}
+#RRU .u-pr20 {
+	padding-right: 20px !important;
+}
+#RRU .u-pr25 {
+	padding-right: 25px !important;
+}
+#RRU .u-pr30 {
+	padding-right: 30px !important;
+}
+#RRU .u-pb0 {
+    padding-bottom: 0 !important;
+}
+#RRU .u-pb5 {
+	padding-bottom: 5px !important;
+}
+#RRU .u-pb10 {
+	padding-bottom: 10px !important;
+}
+#RRU .u-pb15 {
+	padding-bottom: 15px !important;
+}
+#RRU .u-pb20 {
+	padding-bottom: 20px !important;
+}
+#RRU .u-pb30 {
+	padding-bottom: 30px !important;
+}
+#RRU .u-pb40 {
+	padding-bottom: 40px !important;
+}
+#RRU .u-pb50 {
+	padding-bottom: 50px !important;
+}
+#RRU .u-pl0 {
+	padding-left: 0px !important;
+}
+#RRU .u-pl5 {
+	padding-left: 5px !important;
+}
+#RRU .u-pl10 {
+	padding-left: 10px !important;
+}
+#RRU .u-pl15 {
+	padding-left: 15px !important;
+}
+#RRU .u-pl20 {
+	padding-left: 20px !important;
+}
+#RRU .u-pl25 {
+	padding-left: 25px !important;
+}
+#RRU .u-pl30 {
+	padding-left: 30px !important;
+}
+
+/* mobile only utlities */
+#RRU .u-mob-mb10 {
+    margin-bottom: 0px;
+}
+@media only screen and (max-width: 600px) {
+    #RRU .u-mob-mb10 {
+        margin-bottom: 10px;
+    }
+}
+
+/* desktop only utlities */
+#RRU .u-desk-mb10 {
+    margin-bottom: 10px;
+}
+@media only screen and (max-width: 600px) {
+    #RRU .u-desk-mb10 {
+        margin-bottom: 0px;
+    }
+}

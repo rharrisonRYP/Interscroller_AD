@@ -1,0 +1,205 @@
+<link rel="stylesheet" href="css/RRU.css">
+
+<meta charset="utf-8">
+<!-- AUTOSCROLL SCRIPTS -->
+<script type="text/javascript">
+    // autoscroll implementation
+    function initAutoScroll(selectors, stepPx, intervalMs) {
+      stepPx = stepPx || 1;
+      intervalMs = intervalMs || 65;
+    
+      // shared state
+      const state = {
+        isUserClicked: false,
+        isUserScrolled: false,
+        elements: selectors.map(function (sel) {
+          const elem = document.querySelector(sel);
+          if (!elem) {
+            throw new Error(
+              "The element was not found with provided selector: " + sel
+            );
+          }
+          return elem;
+        }),
+        isFullyScrolledDown: false,
+      };
+    
+      function isNearBottom(element, threshold = 5) {
+        const rect = element.getBoundingClientRect();
+        const scrollBottom = element.scrollTop + rect.height;
+        return (
+          scrollBottom + threshold * window.devicePixelRatio >= element.scrollHeight
+        );
+      }
+    
+      function handleClick(e) {
+        state.isUserClicked = true;
+      }
+    
+      function handleScroll(e) {
+        state.isUserScrolled = true;
+      }
+    
+      /// single elem scroll
+      function startScroll(elem) {
+        // setup auto scroll promise
+        const scrollPromise = new Promise(function (res, rej) {
+          let prevPos = 0;
+    
+          function doScroll() {
+            setTimeout(function () {
+              elem.scrollTop += stepPx; // move scrollbar
+    
+              if (!state.isUserClicked && !state.isUserScrolled) {
+                const delta = elem.scrollTop - prevPos;
+    
+                if (delta === 0) {
+                  // reached the end
+                  res();
+                } else {
+                  doScroll();
+                }
+              } else {
+                rej();
+              }
+    
+              prevPos = elem.scrollTop;
+            }, intervalMs);
+          }
+    
+          doScroll();
+        });
+    
+        return scrollPromise;
+      }
+    
+      let resizeObserver;
+      let isVisible;
+    
+      // Init main logic
+      function init() {
+        // chain all scroll promises
+        const chain = state.elements.reduce(function (acc, el) {
+          // listen for click or user scroll engaging on each element
+          el.addEventListener("click", handleClick);
+          el.addEventListener("wheel", handleScroll);
+          return acc.then(() => startScroll(el));
+        }, Promise.resolve());
+    
+        chain
+          .then(function () {
+            // the final action after successfully finishing all scrolls
+            const isAllScrolledDown = state.elements.every(el => isNearBottom(el));
+            state.isFullyScrolledDown = isVisible && isAllScrolledDown;
+          })
+          .catch(function (e) {
+            console.warn(">>> AutoScroll stopped", e, state);
+          })
+          .finally(function () {
+            console.warn(">>> AutoScroll finished", state);
+    
+            if (
+              state.isFullyScrolledDown ||
+              state.isUserClicked ||
+              state.isUserScrolled
+            ) {
+              resizeObserver.disconnect();
+            }
+    
+            if (state.isFullyScrolledDown) {
+              state.elements.forEach(el => {
+                el.scroll({ top: 0, behavior: "smooth" });
+              });
+            }
+    
+            state.elements.forEach(function (el) {
+                el.removeEventListener("click", handleClick);
+              el.removeEventListener("wheel", handleScroll);
+            });
+          });
+      }
+    
+      const firstElement = state.elements[0];
+      resizeObserver = new ResizeObserver(() => {
+        isVisible = firstElement.checkVisibility();
+        if (isVisible) {
+            init();
+        }
+      });
+      resizeObserver.observe(firstElement);
+    }
+    
+    </script>
+<!--Use for 'Industry Alert ADVERTISEMENT' screenshots-->
+<!--<p class="black u-pl690 u-pb5 opensans"><b>Industry Alert</b> <span class="smCaps grey">ADVERTISEMENT</span></p>-->
+<!--END Industry Alert ADVERTISEMENT -->
+    <div id="RRU" class="cont">
+        <div class="sticky-header">
+            <div class="top-nav">
+                <a href="" target="_blank" class="topNavLink">Prescribing Information</a>
+                <a href="" target="_blank" class="topNavLink">Medication Guide</a>
+            </div>
+            <div class="u-pad10">
+                <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/brandLogo_1659718206.png" alt="Brand Logo" class="brandLogo"/>
+            </div>
+        </div>
+        <div class="contentWrap">
+            
+            MESSAGING CONTENT GOES HERE
+            
+            <div class="buttonWrap">
+                <a href="" target="_blank" class="cta">LEARN MORE</a>
+            </div>
+                
+        </div>
+        <div class="isiwrap">
+            
+              ISI CONTENT GOES HERE
+            
+            <p class="signoff u-mt15">xxxxx-xxxxx xx-xx</p>
+            <p class="signoff">Acme Pharma<br>1234 Big Pharma Lane<br>Asheville, NC 28801</p>
+            <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/pharmaLogo_1659718375.png" alt="Pharma Logo" class="pharmaLogo"/>
+        </div>
+    </div>
+
+
+
+<script type="text/javascript">
+  // usage
+  // it requires list of scrollabe elements
+  // the order defines the scroll que
+  // if single container remove .isiwrap
+  initAutoScroll(['.contentWrap', '.isiwrap']);
+</script>
+
+<!--UTILITIES SCRIPT-->
+    <script>
+        document.querySelectorAll(`
+        [data-w], [data-mw], [data-p], 
+        [data-pt], [data-pb], [data-pl], 
+        [data-pr], [data-m], [data-mt], 
+        [data-mb], [data-ml], [data-mr] `).forEach(el => {
+        const mappings = {
+            w: 'width',
+            mw: 'maxWidth',
+            p: 'padding',
+            pt: 'paddingTop',
+            pb: 'paddingBottom',
+            pl: 'paddingLeft',
+            pr: 'paddingRight',
+            m: 'margin',
+            mt: 'marginTop',
+            mb: 'marginBottom',
+            ml: 'marginLeft',
+            mr: 'marginRight'
+            // add more if needed, if you add here you must also add to the querySelectorAll() up top
+        };
+
+            Object.entries(mappings).forEach(([attrSuffix, styleProp]) => {
+                const dataAttr = `data-${attrSuffix}`;
+                if (el.hasAttribute(dataAttr)) {
+                    el.style[styleProp] = `${el.getAttribute(dataAttr)}`;
+                }
+            });
+        });
+    </script>

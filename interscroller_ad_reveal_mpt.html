@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPageToday Interscroller Prototype</title>
+  <style>
+    :root {
+      --mpt-bg: #fff;
+      --mpt-text: #111;
+      --mpt-mrec-width: clamp(320px, 85vw, 766px);
+      --mpt-mrec-ratio: 3 / 5;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: var(--mpt-bg);
+      color: var(--mpt-text);
+      line-height: 1.6;
+    }
+    .mpt-isc-root { font-family: inherit; }
+
+    .mpt-isc-fixed-ad {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 1000;
+      will-change: clip-path, opacity, transform;
+      -webkit-transform: translateZ(0);
+    }
+    .mpt-isc-fixed-ad.mpt-visible { pointer-events: auto; }
+
+    .mpt-isc-ad-clickable {
+      display: block;
+      width: var(--mpt-mrec-width);
+      aspect-ratio: var(--mpt-mrec-ratio);
+      overflow: hidden;
+      background: #f3f3f3;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.06);
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+      margin: 0;
+      outline: none;
+    }
+    .mpt-isc-ad-clickable:focus { box-shadow: 0 0 0 3px rgba(0,123,255,0.15); }
+
+    .mpt-isc-ad-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .mpt-isc-ad-fallback { position: absolute; inset: 0; }
+    .mpt-isc-ad-fallback img { width: 100%; height: 100%; object-fit: cover; }
+
+    .mpt-isc-ad-window { height: 100vh; pointer-events: none; }
+
+    .mpt-isc-modal {
+      position: fixed; inset: 0;
+      display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.4);
+      z-index: 1200;
+    }
+    .mpt-isc-modal.mpt-active { display: flex; }
+    .mpt-isc-modal-content {
+      background: var(--mpt-bg);
+      width: min(1000px, 94vw);
+      max-height: 90vh;
+      overflow: auto;
+      border-radius: 8px;
+      padding: 18px;
+      position: relative;
+    }
+    .mpt-isc-modal-close {
+      position: absolute;
+      top: 10px; right: 12px;
+      font-size: 22px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+    .mpt-isc-content {
+      max-width: 764px;
+      padding: 1px 1px;
+      margin: 0 auto;
+    }
+    .deskShowLong {
+      display: block;
+    }
+     .deskShowShort {
+      display: none;
+    }  
+
+    @media (max-height: 1200px) {
+       .deskShowLong {
+        display: none;
+      }
+      .deskShowShort {
+        display: block;
+      }
+    }
+    @media (max-width: 414px)
+    {
+      .deskShowLong { display: none; }
+      .deskShowShort { display: none; }
+      .mobShow { display: block; }
+        .mpt-isc-content {
+      max-width: 764px;
+      padding: 1px 20px;
+      margin: 0 auto;
+    }
+    }
+    @media (max-width: 414px) { :root { --mpt-mrec-ratio: 2 / 5; } 
+    .mpt-isc-ad-fallback img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  /* RRU STLYES */
+  /* LINK FONT HERE! */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
+/*
+/* MASTER CSS DIRECTORY
+
+1. MPT RESET & BASE STYLES
+2. NAVIGATION
+    2: STANDARD TOP NAVIGATION
+3. CONTAINERS
+    3A: FLEX CONTAINERS & CHILDREN
+    3B: WIDTH CONTAINERS
+    3C: MAX-WIDTH CONTAINERS
+    3D: BORDERS
+4. IMAGES & MOBILE SWAP
+5. TYPOGRAPHY
+    5A: MAIN TYPOGRAPHIC ELEMENTS
+    5B: OTHER TYPOGRAPHIC ELEMENTS
+    5C: ALIGNMENT
+    5D: FOOTNOTES TABLE
+    5E: LISTS
+    5F: BUTTONS AND LINKS
+    5G: ISI TYPOGRAPHIC STYLES
+6. CUSTOM STYLES
+    6A: CUSTOM BRAND COLORS
+    6B: CUSTOM BRAND CONTAINERS
+    6C: CUSTOM BRAND TABLES
+    6D: CUSTOM BRAND IMAGES
+    6E: MEDIA QUERIES FOR REFERENCE
+7. SPACING UTILITIES
+8. TEMPLATE UTILITIES - DO NOT TOUCH
+*/
+
+/* 1. MPT RESET */
+#RRU a, #RRU abbr, #RRU acronym, #RRU address, #RRU applet, #RRU article, #RRU aside, #RRU audio, #RRU b, #RRU big, #RRU blockquote, #RRU body, #RRU canvas, #RRU caption, #RRU center, #RRU cite, #RRU code, #RRU dd, #RRU del, #RRU details, #RRU dfn, #RRU div, #RRU dl, #RRU dt, #RRU em, #RRU embed, #RRU fieldset, #RRU figcaption, #RRU figure, #RRU footer, #RRU form, #RRU h1, #RRU h2, #RRU h3, #RRU h4, #RRU h5, #RRU h6, #RRU header, #RRU hgroup, #RRU html, #RRU #RRU i, #RRU iframe, #RRU img, #RRU ins, #RRU kbd, #RRU label, #RRU legend, #RRU li, #RRU mark, #RRU menu, #RRU nav, #RRU object, #RRU ol, #RRU output, #RRU p, #RRU pre, #RRU q, #RRU ruby, #RRU s, #RRU samp, #RRU section, #RRU small, #RRU span, #RRU strike, #RRU strong, #RRU sub, #RRU summary, #RRU sup, #RRU table, #RRU tbody, #RRU td, #RRU tfoot, #RRU th, #RRU thead, #RRU time, #RRU tr, #RRU tt, #RRU u, #RRU ul, #RRU var, #RRU video {
+    margin: 0;
+    padding: 0;
+    vertical-align: baseline;
+    font: inherit;
+}
+* {
+    box-sizing: border-box;
+}
+/* 2. BASE STYLES */
+#RRU {
+    -webkit-text-size-adjust: 100%;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    background-color: #f6f6f6;
+    color: #585858;
+    /* DO NOT ADJUST THIS WIDTH */
+    width: 100%;
+    /* DO NOT ADJUST THIS HEIGHT */
+    max-height: 80vh;
+    line-height: 1.2;
+    margin: auto;
+    border: 2px solid #585858;
+}
+@media only screen and (max-width: 600px) {
+  #RRU {
+  max-height: 90vh;
+}
+}
+#RRU .sticky-header {
+    background-color: #FFF;
+}
+#RRU .contentWrap {
+    padding: 20px 10px;
+    background-color: #FFF;
+    margin: auto;
+    /* OKAY TO ADJUST THIS HEIGHT IF NEEDED */
+    height: 40vh;
+    border-top: 0;
+    overflow-y: scroll;
+}
+/* adds back margin-bottom to common elements */
+#RRU p, #RRU h1, #RRU h2, #RRU h3, #RRU h4, #RRU h5, #RRU h6, #RRU ul, #RRU li {
+    margin-bottom: 10px;
+}
+/* 2. NAVIGATION */
+#RRU .top-nav {
+    background-color: #000000;
+    color: #FFF;
+    padding: 5px;
+    margin: 0px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-pack: distribute;
+    justify-content: space-around;
+}
+#RRU .topNavLink {
+    font-size: 12px;
+}
+#RRU .brandLogo {
+    width: 100%;
+    max-width: 200px;
+    display: block;
+    margin: auto;
+}
+/* 3C: BORDERS */
+#RRU .border-black {
+    border: 1px solid #000000;
+}
+/* 4. IMAGES*/
+#RRU img {
+    width: 100%;
+    display: block;
+}
+/* 5. TYPOGRAPHY*/
+/* 5A: MAIN TYPOGRAPHIC ELEMENTS */
+#RRU h1 {
+	font-size: 26px;
+	line-height: 1.2;
+}
+#RRU h2 {
+    font-size: 24px;
+    line-height: 1.2;
+}
+#RRU h3 {
+    font-size: 22px;
+    line-height: 1.2;
+}
+#RRU p {
+    font-size: 14px;
+    line-height: 1.2;
+}
+#RRU .footnote {
+    font-size: 12px;
+    line-height: 1.2;
+}
+/* 5B: OTHER TYPOGRAPHIC ELEMENTS */
+#RRU b,
+strong {
+	font-weight: bold;
+}
+#RRU i,
+em {
+	font-style: italic;
+}
+#RRU sup {
+	display: inline;
+	vertical-align: super;
+    line-height: 5px;
+	font-size: 60%;
+	position: relative;
+    top: 0px;
+}
+#RRU sub {
+    display: inline;
+    vertical-align: sub;
+    line-height: 5px;
+	font-size: 60%;
+	position: relative;
+    top: 0px;
+}
+/* 5C: ALIGNMENT */
+#RRU .ta-center {
+    text-align: center;
+}
+#RRU .block {
+    display: block;
+}
+#RRU .inlineBlock {
+    display: inline-block;
+}
+/* 5D: FOOTNOTES TABLE */
+#RRU table.footnotes {
+    border-collapse: collapse;
+    width: auto;
+    text-align: left;
+    color: inherit;
+    font-size: 12px;
+}
+#RRU table.footnotes td:first-of-type {
+    text-align: right;
+    vertical-align: super;
+}
+#RRU table.footnotes td {
+    padding: 0;
+    margin: 0;
+}
+/* 5E. LISTS */
+#RRU ul.bodyList,
+#RRU ul.subList,
+#RRU ul.customBullet {
+    padding-left: 0px;
+}
+#RRU ul.customBullet {
+    list-style-image: url('#');
+}
+#RRU ul li {
+    list-style-type: none;
+    position: relative;
+    font-size: 14px;
+    margin: 0 10px 10px;
+}
+#RRU ul li:before {
+    position: absolute;
+    top: 0px;
+    left: -10px;
+    color: #000000;
+    content: "•";
+    font-size: 14px;
+}
+#RRU ul.subList li:before {
+    position: absolute;
+    top: -2px;
+    left: -10px;
+    color: #000000;
+    content: "-";
+    font-size: 14px;
+}
+#RRU ol {
+    padding-left: 10px;
+}
+#RRU ol li {
+    position: relative;
+    font-size: 14px;
+    margin: 10px;
+}
+/* 5F: BUTTONS AND LINKS */
+#RRU a {
+    text-decoration: none;
+    color: inherit;
+}
+#RRU .bodyLink {
+    color: #000000;
+    text-decoration: underline;
+}
+/* styles a hyperlink to look like normal text */
+#RRU .linkReset {
+    text-decoration: none;
+}
+#RRU .buttonWrap {
+    text-align: center;
+    margin: 15px 0px 30px;
+}
+#RRU .cta {
+    display: inline-block;
+    background-color: #000000;
+    color: #FFF;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 6px;
+    letter-spacing: 1px;
+}
+#RRU .cta:hover {
+    background-color: #777777;
+}
+/* 5G: ISI */
+#RRU .ISIheader {
+	color: #000;
+	font-family: Arial, sans-serif;
+    text-transform: uppercase;
+	font-weight: 700;
+	margin-bottom: 5px;
+}
+#RRU .blackbox {
+    border: 1px solid #000;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+#RRU .signoff {
+    font-size: 12px;
+}
+/* Merck copyright signoff*/
+#RRU p.merckSignoff{
+	font-size: 12px;
+	line-height: 1.2;
+    padding-left: 36px;
+}
+#RRU .pharmaLogo {
+    max-width: 100px;
+}
+#RRU .isiwrap .ISIlink {
+    color: blue;
+    text-decoration: underline;
+}
+/* 6. CUSTOM STYLES */
+/* ALL NON-TEMPLATED CLASSES GO HERE */
+
+/* 6A: CUSTOM BRAND COLORS */
+#RRU .black {
+    color: #000000;
+}
+#RRU .white {
+    color: #ffffff;
+}
+#RRU .blackBG {
+    background-color: #000000;
+}
+#RRU .whiteBG {
+    background-color: #ffffff;
+}
+/* 6B: CUSTOM BRAND CONTAINERS */
+
+/* 6C: CUSTOM BRAND TABLES */
+#RRU table {
+    border-collapse: collapse;
+    width: 100%;
+    color: inherit;
+}
+#RRU td {
+    padding: 5px 10px;
+}
+
+/* 6D: CUSTOM BRAND IMAGES */
+
+/* 7. UTILITIES
+Make sure you add important, to ensure any previous spacing is overridden.
+*/
+#RRU .u-m0auto {
+    margin: 0 auto !important;
+}
+#RRU .u-marg10 {
+    margin: 10px !important;
+}
+#RRU .u-negMLR10 {
+    margin-left: -10px !important;
+    margin-right: -10px !important;
+}
+#RRU .u-mt0 {
+	margin-top: 0 !important;
+}
+#RRU .u-mt10 {
+	margin-top: 10px !important;
+}
+#RRU .u-mb0 {
+    margin-bottom: 0 !important;
+}
+#RRU .u-mb5 {
+	margin-bottom: 5px !important;
+}
+#RRU .u-mb10 {
+	margin-bottom: 10px !important;
+}
+#RRU .u-mtb10 {
+	margin: 10px 0px !important;
+}
+#RRU .u-plr10 {
+	padding-left: 10px !important;
+	padding-right: 10px !important;
+}
+#RRU .u-ptb10 {
+	padding-top: 10px !important;
+	padding-bottom: 10px !important;
+}
+#RRU .u-pad10 {
+	padding: 10px !important;
+}
+#RRU .u-pt0 {
+    padding-top: 0 !important;
+}
+#RRU .u-pt10 {
+	padding-top: 10px !important;
+}
+#RRU .u-pr10 {
+	padding-right: 10px !important;
+}
+#RRU .u-pb0 {
+    padding-bottom: 0 !important;
+}
+#RRU .u-pb5 {
+	padding-bottom: 5px !important;
+}
+#RRU .u-pb10 {
+	padding-bottom: 10px !important;
+}
+#RRU .u-pl10 {
+	padding-left: 10px !important;
+}
+/* mobile only utlities */
+/* desktop only utlities */
+</style>
+</head>
+<body>
+  <!-- Production-safe interscroller prototype (namespaced for MedPageToday) -->
+  <div class="mpt-isc-root" id="mptInterscroller">
+    <!-- Fixed ad layer sits behind article content -->
+    <div class="mpt-isc-fixed-ad" id="mptFixedAd" >
+      <button class="mpt-isc-ad-clickable" id="mptAdTrigger" aria-haspopup="dialog" aria-label="Open ad details">
+        
+        <!-- IF YOU HAVE AN AD SERVER URL, UNCOMMENT BELOW AND SET THE SRC -->
+        <!--
+        <iframe class="mpt-isc-ad-iframe"
+                id="mptAdIframe"
+                title="Sponsored content"
+                src="https://adserver.example.com/render?slot=abc"
+                frameborder="0"
+                scrolling="no"
+                aria-hidden="false"></iframe>
+        -->
+
+        <!-- Fallback image (active by default for live preview) -->
+        <div class="mpt-isc-ad-fallback" id="mptAdFallback">
+          <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/5336/opdivo_poster_long_1757527274.png"
+              alt="Sponsored: Opdivo Qvantig"
+              width="100%" height="100%" class="deskShowLong"/>    
+          <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/5336/opdivo_poster_short_1757527181.png"
+              alt="Sponsored: Opdivo Qvantig"
+              width="100%" height="100%" class="deskShowShort"/>   
+          <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/5336/opdivo_poster_mob_1757527728.png"
+              alt="Sponsored: Opdivo Qvantig"
+              width="100%" height="100%" class="mobShow"/>
+        </div>
+      </button>
+    </div>
+
+    <!-- Modal -->
+    <div class="mpt-isc-modal" id="mptAdModal" role="dialog" aria-modal="true" aria-labelledby="mptModalTitle" tabindex="-1">
+      <div class="mpt-isc-modal-content" role="document">
+        <button class="mpt-isc-modal-close" id="mptModalClose" aria-label="Close">&times;</button>
+        <h2 id="mptModalTitle"></h2>
+        <div class="mpt-isc-modal-body">
+          <!--<p>Expanded ad content (video, CTA, or brand landing) goes here.</p>
+          <a href="https://www.medpagetoday.com" class="mpt-isc-cta" target="_blank" rel="noopener">Visit brand</a>-->
+        <div id="RRU" class="cont">
+        <div class="sticky-header">
+            <div class="top-nav">
+                <a href="" target="_blank" class="topNavLink">Prescribing Information</a>
+                <a href="" target="_blank" class="topNavLink">Medication Guide</a>
+            </div>
+            <div class="u-pad10">
+                <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/brandLogo_1659718206.png" alt="Brand Logo" class="brandLogo"/>
+            </div>
+        </div>
+        <div class="contentWrap">
+          <h1> SPONSORED CONTENT</h1>
+            <p class="u-mb0">Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+            <div class="buttonWrap">
+                <a href="" target="_blank" class="cta">LEARN MORE</a>
+            </div>
+            <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+            Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+            <p class="signoff u-mt15">xxxxx-xxxxx xx-xx</p>
+            <p class="signoff">Acme Pharma<br>1234 Big Pharma Lane<br>Asheville, NC 28801</p>
+            <img src="https://clf1.medpagetoday.com/pf/images/sponsored_dmus/3046/pharmaLogo_1659718375.png" alt="Pharma Logo" class="pharmaLogo"/>
+        </div>
+       </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Content / Gap -->
+    <main class="mpt-isc-main">
+      <section class="mpt-isc-content">
+        <h1>Article Heading</h1>
+        <p>Sample text before the interscroller…</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+        </p>
+      </section>
+
+      <!-- The gap that reveals the ad -->
+      <div class="mpt-isc-ad-window" id="mptAdWindow" aria-hidden="true"></div>
+
+      <section class="mpt-isc-content">
+        <p>More article text after the interscroller…</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat... (etc.)</p>
+        <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+
+        Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.
+        </p>
+        <br>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    const fixedAd = document.getElementById('mptFixedAd');
+    const adWindow = document.getElementById('mptAdWindow');
+    const adTrigger = document.getElementById('mptAdTrigger');
+    const adModal = document.getElementById('mptAdModal');
+    const modalClose = document.getElementById('mptModalClose');
+
+    // Modal logic
+    let lastFocused = null;
+    function openModal() {
+      lastFocused = document.activeElement;
+      adModal.classList.add('mpt-active');
+      adModal.focus();
+      document.addEventListener('keydown', escClose);
+    }
+    function closeModal() {
+      adModal.classList.remove('mpt-active');
+      document.removeEventListener('keydown', escClose);
+      if (lastFocused) lastFocused.focus();
+    }
+    function escClose(e) { if (e.key === 'Escape') closeModal(); }
+    adTrigger.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+    adModal.addEventListener('click', (e) => { if (e.target === adModal) closeModal(); });
+
+    // Clip-path logic
+    const supportsClipPath = CSS.supports && (CSS.supports('clip-path','inset(0px)') || CSS.supports('-webkit-clip-path','inset(0px)'));
+    let ticking = false;
+    function computeClip() {
+      const rect = adWindow.getBoundingClientRect();
+      if (supportsClipPath) {
+        const top = Math.max(0, rect.top);
+        const left = Math.max(0, rect.left);
+        const right = Math.max(0, window.innerWidth - rect.right);
+        const bottom = Math.max(0, window.innerHeight - rect.bottom);
+        fixedAd.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+        fixedAd.style.webkitClipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          fixedAd.classList.add('mpt-visible');
+        } else {
+          fixedAd.classList.remove('mpt-visible');
+        }
+      }
+      ticking = false;
+    }
+    function requestUpdate() {
+      if (!ticking) {
+        requestAnimationFrame(computeClip);
+        ticking = true;
+      }
+    }
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    requestUpdate();
+  })();
+  
+  </script>
+  <script type="text/javascript">
+    // autoscroll implementation
+    function initAutoScroll(selectors, stepPx, intervalMs) {
+      stepPx = stepPx || 1;
+      intervalMs = intervalMs || 65;
+    
+      // shared state
+      const state = {
+        isUserClicked: false,
+        isUserScrolled: false,
+        elements: selectors.map(function (sel) {
+          const elem = document.querySelector(sel);
+          if (!elem) {
+            throw new Error(
+              "The element was not found with provided selector: " + sel
+            );
+          }
+          return elem;
+        }),
+        isFullyScrolledDown: false,
+      };
+    
+      function isNearBottom(element, threshold = 5) {
+        const rect = element.getBoundingClientRect();
+        const scrollBottom = element.scrollTop + rect.height;
+        return (
+          scrollBottom + threshold * window.devicePixelRatio >= element.scrollHeight
+        );
+      }
+    
+      function handleClick(e) {
+        state.isUserClicked = true;
+      }
+    
+      function handleScroll(e) {
+        state.isUserScrolled = true;
+      }
+    
+      /// single elem scroll
+      function startScroll(elem) {
+        // setup auto scroll promise
+        const scrollPromise = new Promise(function (res, rej) {
+          let prevPos = 0;
+    
+          function doScroll() {
+            setTimeout(function () {
+              elem.scrollTop += stepPx; // move scrollbar
+    
+              if (!state.isUserClicked && !state.isUserScrolled) {
+                const delta = elem.scrollTop - prevPos;
+    
+                if (delta === 0) {
+                  // reached the end
+                  res();
+                } else {
+                  doScroll();
+                }
+              } else {
+                rej();
+              }
+    
+              prevPos = elem.scrollTop;
+            }, intervalMs);
+          }
+    
+          doScroll();
+        });
+    
+        return scrollPromise;
+      }
+    
+      let resizeObserver;
+      let isVisible;
+    
+      // Init main logic
+      function init() {
+        // chain all scroll promises
+        const chain = state.elements.reduce(function (acc, el) {
+          // listen for click or user scroll engaging on each element
+          el.addEventListener("click", handleClick);
+          el.addEventListener("wheel", handleScroll);
+          return acc.then(() => startScroll(el));
+        }, Promise.resolve());
+    
+        chain
+          .then(function () {
+            // the final action after successfully finishing all scrolls
+            const isAllScrolledDown = state.elements.every(el => isNearBottom(el));
+            state.isFullyScrolledDown = isVisible && isAllScrolledDown;
+          })
+          .catch(function (e) {
+            console.warn(">>> AutoScroll stopped", e, state);
+          })
+          .finally(function () {
+            console.warn(">>> AutoScroll finished", state);
+    
+            if (
+              state.isFullyScrolledDown ||
+              state.isUserClicked ||
+              state.isUserScrolled
+            ) {
+              resizeObserver.disconnect();
+            }
+    
+            if (state.isFullyScrolledDown) {
+              state.elements.forEach(el => {
+                el.scroll({ top: 0, behavior: "smooth" });
+              });
+            }
+    
+            state.elements.forEach(function (el) {
+                el.removeEventListener("click", handleClick);
+              el.removeEventListener("wheel", handleScroll);
+            });
+          });
+      }
+    
+      const firstElement = state.elements[0];
+      resizeObserver = new ResizeObserver(() => {
+        isVisible = firstElement.checkVisibility();
+        if (isVisible) {
+            init();
+        }
+      });
+      resizeObserver.observe(firstElement);
+    }
+    
+</script>
+  <script type="text/javascript">
+  // usage
+  // it requires list of scrollabe elements
+  // the order defines the scroll que
+  // if single container remove .isiwrap
+  initAutoScroll(['.contentWrap']);
+</script>
+
+</body>
+</html>
