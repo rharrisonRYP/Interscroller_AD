@@ -59,31 +59,113 @@
 
     .mpt-isc-ad-window { height: 100vh; pointer-events: none; }
 
+    /* qa5 mid-overlay chrome parity (MPT-36235): white AD strip, 0 creative overlap */
     .mpt-isc-modal {
-      position: fixed; inset: 0;
+      position: fixed;
+      inset: 0;
       display: none;
-      align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.4);
+      align-items: stretch;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.45);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       z-index: 1200;
-    }
-    .mpt-isc-modal.mpt-active { display: flex; }
-    .mpt-isc-modal-content {
-      background: var(--mpt-bg);
-      width: min(1000px, 94vw);
-      max-height: 90vh;
-      overflow: auto;
-      border-radius: 8px;
-      padding: 18px;
-      position: relative;
-    }
-    .mpt-isc-modal-close {
-      position: absolute;
-      top: 10px; right: 12px;
-      font-size: 22px;
-      background: transparent;
-      border: 0;
+      padding: 0;
       cursor: pointer;
     }
+    .mpt-isc-modal.mpt-active { display: flex; }
+    .mpt-isc-modal-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(1099px, 100%);
+      height: 100%;
+      max-height: 100%;
+      margin: 0 auto;
+      cursor: default;
+    }
+    .mpt-isc-modal-chrome {
+      box-sizing: border-box;
+      flex: 0 0 32px;
+      height: 32px;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+      background: #fff;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .mpt-isc-modal-ad-label {
+      position: static;
+      left: auto;
+      top: auto;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: #111;
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+      background: transparent;
+      max-height: 100%;
+    }
+    .mpt-isc-modal-content {
+      background: #F3F3FA;
+      flex: 1 1 auto;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      overflow: hidden;
+      border-radius: 0;
+      padding: 0;
+      position: relative;
+      min-height: 0;
+    }
+    .mpt-isc-modal-body {
+      height: 100%;
+    }
+    .mpt-isc-modal-body iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #F3F3FA;
+    }
+    .mpt-isc-modal-close {
+      position: static;
+      top: auto;
+      right: auto;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      color: #1C1B4D;
+      background: #fff;
+      border: 1px solid #c8c8d4;
+      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    @media (max-width: 767px) {
+      .mpt-isc-modal-shell {
+        width: 100%;
+      }
+      .mpt-isc-modal-chrome {
+        padding: 0 16px;
+      }
+    }
+
     .mpt-isc-content {
       max-width: 764px;
       padding: 1px 1px;
@@ -531,8 +613,12 @@ Make sure you add important, to ensure any previous spacing is overridden.
 
     <!-- Modal -->
     <div class="mpt-isc-modal" id="mptAdModal" role="dialog" aria-modal="true" aria-labelledby="mptModalTitle" tabindex="-1">
-      <div class="mpt-isc-modal-content" role="document">
-        <button class="mpt-isc-modal-close" id="mptModalClose" aria-label="Close">&times;</button>
+      <div class="mpt-isc-modal-shell">
+        <div class="mpt-isc-modal-chrome">
+          <div class="mpt-isc-modal-ad-label" aria-hidden="true">ADVERTISEMENT</div>
+          <button class="mpt-isc-modal-close" id="mptModalClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="mpt-isc-modal-content" role="document">
         <h2 id="mptModalTitle"></h2>
         <div class="mpt-isc-modal-body">
           <!--<p>Expanded ad content (video, CTA, or brand landing) goes here.</p>
@@ -571,6 +657,7 @@ Make sure you add important, to ensure any previous spacing is overridden.
 
         </div>
       </div>
+    </div>
     </div>
 
     <!-- Content / Gap -->
@@ -667,14 +754,20 @@ Make sure you add important, to ensure any previous spacing is overridden.
       lastFocused = document.activeElement;
       adModal.classList.add('mpt-active');
       adModal.focus();
-      document.addEventListener('keydown', escClose);
+      document.addEventListener('keydown', escClose, true);
     }
     function closeModal() {
       adModal.classList.remove('mpt-active');
-      document.removeEventListener('keydown', escClose);
+      document.removeEventListener('keydown', escClose, true);
       if (lastFocused) lastFocused.focus();
     }
-    function escClose(e) { if (e.key === 'Escape') closeModal(); }
+    function escClose(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+    }
+  }
     adTrigger.addEventListener('click', openModal);
     modalClose.addEventListener('click', closeModal);
     adModal.addEventListener('click', (e) => { if (e.target === adModal) closeModal(); });
